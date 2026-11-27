@@ -8,7 +8,7 @@
 | Página | GitHub Pages, con el dominio propio `valtekoptima.cl` y https forzado. Lo que se publica es la carpeta `valtek-optima/` | Lo que ve el cliente |
 | Datos | **Supabase** para las cuentas reales (cuentas y Valtek Access). La demo pública sigue en el navegador (`localStorage`) | Base de datos, cuentas y archivos |
 | Dominio | NIC Chile (registro) + Cloudflare (DNS) | `valtekoptima.cl` y correos `@valtekoptima.cl` |
-| Correos | Todavía sin configurar: ver "Correos del dominio" más abajo | Recibir en `contacto@valtekoptima.cl` y enviar los correos de la plataforma |
+| Correos | Recibir: Cloudflare Email Routing (`contacto@` llega al Gmail del dueño). Enviar: pendiente. Ver "Correos del dominio" más abajo | Recibir en `contacto@valtekoptima.cl` y enviar los correos de la plataforma |
 
 ## Qué cambia con el backend
 
@@ -119,7 +119,7 @@ Mientras la página siga en GitHub Pages, **no activar el proxy de Cloudflare** 
 
 ## Correos del dominio
 
-Hoy `valtekoptima.cl` **no recibe ni envía correos** (no tiene registros de correo en el DNS). La página ya muestra `contacto@valtekoptima.cl`, así que el paso 1 es urgente: hasta hacerlo, lo que alguien escriba a esa dirección rebota.
+Desde el 27-11-2026 `valtekoptima.cl` **recibe** correos: lo que llega a `contacto@valtekoptima.cl` se reenvía al Gmail del dueño (paso 1, hecho). Todavía **no envía**: para eso falta el paso 2. Cualquier otra dirección `@valtekoptima.cl` rebota.
 
 Hay tres necesidades distintas y cada una se resuelve con algo diferente:
 
@@ -129,15 +129,18 @@ Hay tres necesidades distintas y cada una se resuelve con algo diferente:
 | **Enviar** los correos de la plataforma: confirmar una cuenta, recuperar la contraseña y, en la etapa de Eventos, el QR de acreditación | Resend con el dominio `valtekoptima.cl`, conectado al correo de Supabase Auth | Gratis para partir (el plan sin costo tiene un tope diario y mensual; revisarlo en resend.com) |
 | **Casillas de verdad** (bandeja propia, varias personas, calendario) | Un proveedor de correo, como Google Workspace o Zoho Mail | De pago por casilla |
 
-### Paso 1 · Recibir en `contacto@valtekoptima.cl` (lo hace el dueño, 5 minutos)
+### Paso 1 · Recibir en `contacto@valtekoptima.cl` (hecho el 27-11-2026)
 
-1. Entrar a Cloudflare, elegir el dominio `valtekoptima.cl` y abrir **Email → Email Routing**.
-2. Activarlo. Cloudflare agrega solo los registros que hacen falta (tres `MX` y un `TXT`).
-3. Crear la dirección `contacto@valtekoptima.cl` y poner como destino el correo personal donde se quiere recibir.
-4. Abrir el mensaje de verificación que llega a ese correo personal y confirmar.
-5. Probar: escribir a `contacto@valtekoptima.cl` desde otro correo y ver que llega.
+Quedó configurado en Cloudflare → **Email Service → Email Routing**:
 
-Esto no toca los registros de la página (los `A` y el `CNAME www` no se modifican).
+- **Registros del dominio:** tres `MX` (`route1`, `route2` y `route3.mx.cloudflare.net`), el `TXT` de SPF (`v=spf1 include:_spf.mx.cloudflare.net ~all`) y la firma DKIM (`cf2024-1._domainkey`). Cloudflare los marca como bloqueados para que no se borren por error. No tocan los registros de la página (los `A` y el `CNAME www`).
+- **Destino:** el Gmail del dueño, ya verificado.
+- **Regla:** `contacto@valtekoptima.cl` → Gmail del dueño. La regla "Catch-all" quedó desactivada, así que cualquier otra dirección rebota.
+- **Comprobado:** el servidor de correo de Cloudflare acepta mensajes para `contacto@` y rechaza las direcciones que no existen.
+
+Para revisar qué llegó y si se reenvió: Cloudflare → Email Routing → **Activity log**. Gmail a veces no muestra en la bandeja un mensaje que uno mismo envió a `contacto@`: para probar, conviene escribir desde otro correo.
+
+Si se agrega Google Workspace u otro proveedor de casillas, hay que desactivar Email Routing primero (un dominio no puede recibir en dos servicios a la vez).
 
 ### Paso 2 · Enviar los correos de la plataforma con Resend (lo hace el dueño, 20 minutos)
 
