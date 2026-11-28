@@ -8,7 +8,7 @@
 | Página | GitHub Pages, con el dominio propio `valtekoptima.cl` y https forzado. Lo que se publica es la carpeta `valtek-optima/` | Lo que ve el cliente |
 | Datos | **Supabase** para las cuentas reales (cuentas y Valtek Access). La demo pública sigue en el navegador (`localStorage`) | Base de datos, cuentas y archivos |
 | Dominio | NIC Chile (registro) + Cloudflare (DNS) | `valtekoptima.cl` y correos `@valtekoptima.cl` |
-| Correos | Recibir: Cloudflare Email Routing (`contacto@` llega al Gmail del dueño). Enviar: pendiente. Ver "Correos del dominio" más abajo | Recibir en `contacto@valtekoptima.cl` y enviar los correos de la plataforma |
+| Correos | Zoho Mail gratis: `juanjo@valtekoptima.cl` y su alias `contacto@`. Correos automáticos de la plataforma: pendiente (Resend). Ver "Correos del dominio" más abajo | Recibir en `contacto@valtekoptima.cl` y enviar los correos de la plataforma |
 
 ## Qué cambia con el backend
 
@@ -119,28 +119,26 @@ Mientras la página siga en GitHub Pages, **no activar el proxy de Cloudflare** 
 
 ## Correos del dominio
 
-Desde el 27-11-2026 `valtekoptima.cl` **recibe** correos: lo que llega a `contacto@valtekoptima.cl` se reenvía al Gmail del dueño (paso 1, hecho). Todavía **no envía**: para eso falta el paso 2. Cualquier otra dirección `@valtekoptima.cl` rebota.
+Desde el 28-11-2026 el correo de la empresa está en **Zoho Mail (plan gratis)**: la casilla `juanjo@valtekoptima.cl` envía y recibe, y `contacto@valtekoptima.cl` es un alias que llega a esa misma bandeja. Se usa desde mail.zoho.com o la app Zoho Mail. Los correos automáticos de la plataforma (paso 2) todavía no están configurados.
 
 Hay tres necesidades distintas y cada una se resuelve con algo diferente:
 
 | Necesidad | Con qué | Costo |
 |---|---|---|
-| **Recibir** lo que escriben a `contacto@valtekoptima.cl` | Cloudflare Email Routing: reenvía cada mensaje al correo personal del dueño. Solo recibe y reenvía, no envía | Gratis |
-| **Enviar** los correos de la plataforma: confirmar una cuenta, recuperar la contraseña y, en la etapa de Eventos, el QR de acreditación | Resend con el dominio `valtekoptima.cl`, conectado al correo de Supabase Auth | Gratis para partir (el plan sin costo tiene un tope diario y mensual; revisarlo en resend.com) |
-| **Casillas de verdad** (bandeja propia, varias personas, calendario) | Un proveedor de correo, como Google Workspace o Zoho Mail | De pago por casilla |
+| **Casillas de la empresa** (escribir y responder como `@valtekoptima.cl`, recibir lo que llega a `contacto@`) | Zoho Mail, plan gratis: hasta 5 casillas, uso por web y app (sin IMAP en el plan gratis) | Gratis |
+| **Enviar** los correos de la plataforma: confirmar una cuenta, recuperar la contraseña y, en la etapa de Eventos, el QR de acreditación | Resend con el dominio `valtekoptima.cl`, conectado al correo de Supabase Auth. Resend **no** sirve para escribirle a clientes que no lo pidieron: sus reglas lo prohíben | Gratis para partir (el plan sin costo tiene un tope diario y mensual; revisarlo en resend.com) |
+| **Más casillas o funciones de oficina** (calendario compartido, más espacio) | Zoho Mail de pago o Google Workspace | De pago por casilla |
 
-### Paso 1 · Recibir en `contacto@valtekoptima.cl` (hecho el 27-11-2026)
+### Paso 1 · Casillas en Zoho Mail (hecho el 28-11-2026)
 
-Quedó configurado en Cloudflare → **Email Service → Email Routing**:
+- **Cuenta:** la organización "Valtek Optima" en Zoho, a nombre del dueño (super administrador). Panel de administración: mailadmin.zoho.com.
+- **Casillas:** `juanjo@valtekoptima.cl` (nombre que se muestra: Juan José Valencia Millas) con el alias `contacto@valtekoptima.cl` (nombre que se muestra: Valtek Optima).
+- **Registros del dominio en Cloudflare** (todos "DNS only"): `MX` → `mx.zoho.com` (10), `mx2.zoho.com` (20), `mx3.zoho.com` (50); `TXT` en la raíz `v=spf1 include:zohomail.com ~all` (SPF); `TXT` en `zmail._domainkey` (firma DKIM de Zoho); `TXT` en `_dmarc` `v=DMARC1; p=none; rua=mailto:juanjo@valtekoptima.cl`; y el `TXT` `zoho-verification=…` que prueba que el dominio es nuestro (no borrarlo). No tocan los registros de la página (los `A` y el `CNAME www`).
+- **Cloudflare Email Routing quedó desactivado:** un dominio no puede recibir en dos servicios a la vez.
+- **Comprobado:** Zoho marcó todos los registros como verificados; un correo de prueba desde Gmail llegó a `contacto@`, y uno desde `juanjo@` llegó a la bandeja de entrada de Gmail (no a spam).
+- **Primera campaña:** el 28-11-2026 salieron desde aquí 15 solicitudes de reunión a colegios, clínicas, un centro comercial y universidades (detalle local en `ventas/`).
 
-- **Registros del dominio:** tres `MX` (`route1`, `route2` y `route3.mx.cloudflare.net`), el `TXT` de SPF (`v=spf1 include:_spf.mx.cloudflare.net ~all`) y la firma DKIM (`cf2024-1._domainkey`). Cloudflare los marca como bloqueados para que no se borren por error. No tocan los registros de la página (los `A` y el `CNAME www`).
-- **Destino:** el Gmail del dueño, ya verificado.
-- **Regla:** `contacto@valtekoptima.cl` → Gmail del dueño. La regla "Catch-all" quedó desactivada, así que cualquier otra dirección rebota.
-- **Comprobado:** el servidor de correo de Cloudflare acepta mensajes para `contacto@` y rechaza las direcciones que no existen.
-
-Para revisar qué llegó y si se reenvió: Cloudflare → Email Routing → **Activity log**. Gmail a veces no muestra en la bandeja un mensaje que uno mismo envió a `contacto@`: para probar, conviene escribir desde otro correo.
-
-Si se agrega Google Workspace u otro proveedor de casillas, hay que desactivar Email Routing primero (un dominio no puede recibir en dos servicios a la vez).
+Para agregar otra casilla (por ejemplo, de un vendedor): mailadmin.zoho.com → Usuarios → agregar. El plan gratis permite hasta 5.
 
 ### Paso 2 · Enviar los correos de la plataforma con Resend (lo hace el dueño, 20 minutos)
 
@@ -148,8 +146,8 @@ Sin este paso, Supabase solo le envía correos al dueño del proyecto: un client
 
 1. Crear una cuenta en resend.com.
 2. En **Domains**, agregar `valtekoptima.cl`. Si ofrece elegir región, usar São Paulo.
-3. Resend muestra los registros DNS que necesita (un `MX` y dos `TXT`, sobre los nombres `send` y `resend._domainkey`). Copiarlos tal cual en Cloudflare → DNS, en modo "DNS only". No chocan con los del paso 1, porque usan otro nombre.
-4. Agregar además un registro `TXT` con nombre `_dmarc` y valor `v=DMARC1; p=none; rua=mailto:contacto@valtekoptima.cl`. Ayuda a que los correos no caigan en spam.
+3. Resend muestra los registros DNS que necesita (un `MX` y dos `TXT`, sobre los nombres `send` y `resend._domainkey`). Copiarlos tal cual en Cloudflare → DNS, en modo "DNS only". No chocan con los de Zoho, porque usan otro nombre. **No tocar** el `MX` ni el SPF de la raíz, que son de Zoho.
+4. El registro `_dmarc` ya existe (paso 1); no hay que agregar otro.
 5. Esperar a que Resend marque el dominio como verificado y crear una clave en **API Keys**, con permiso solo para enviar.
 6. En Supabase, proyecto `valtek-optima`, abrir **Authentication → Emails → SMTP Settings**, activar el SMTP propio y completar: servidor `smtp.resend.com`, puerto `465`, usuario `resend`, contraseña = la clave de Resend, remitente `no-responder@valtekoptima.cl`, nombre `Valtek Optima`. (Resend tiene también una integración con Supabase que completa estos datos sola.)
 7. En **Authentication → URL Configuration**, cambiar el *Site URL* a `https://valtekoptima.cl`.
@@ -158,12 +156,11 @@ Sin este paso, Supabase solo le envía correos al dueño del proyecto: un client
 
 **La clave de Resend se pega directo en Supabase. Nunca va en el repositorio, en la página ni en un chat.** Para la etapa de Eventos (correo con el QR) se guardará como secreto de la función en Supabase, tampoco en el código.
 
-Cuando Resend quede conectado, agregarlo a la lista de proveedores de `privacidad.html`.
+Cuando Resend quede conectado, agregarlo a la lista de proveedores de `privacidad.html`, junto con Zoho Mail.
 
-### Más adelante · Responder como `contacto@` y casillas propias
+### Más adelante · Si se cambia de proveedor de casillas
 
-- **Responder desde Gmail como `contacto@valtekoptima.cl`:** con el paso 2 hecho, se puede agregar esa dirección en Gmail ("Enviar correo como") usando el mismo servidor de Resend. Así se recibe y se responde con la dirección de la empresa sin pagar casillas.
-- **Casillas de verdad:** cuando haya más personas atendiendo clientes. Al contratar el proveedor hay que **desactivar Email Routing**, porque un dominio no puede recibir en dos servicios a la vez; los registros de Resend se mantienen.
+Para pasar de Zoho a Google Workspace u otro: crear las casillas en el proveedor nuevo, cambiar los `MX` y el SPF de la raíz por los suyos y reemplazar la firma `zmail._domainkey`. Los registros de Resend (sobre `send` y `resend._domainkey`) se mantienen.
 
 ## Reglas
 
